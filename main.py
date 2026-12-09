@@ -21,6 +21,27 @@ LINE = (
 )
 
 
+def story_ok(text):
+    """Story-structure guard: the line must hold a whole tiny story.
+
+    A character (an actor the line names), a turn (something changes —
+    here the word "until" pivots the thefts into the note), and an ending
+    that lands (a closing full stop after the turn). Rejects fragments,
+    moods and slogans, which lose to any real tiny story under the brief.
+    """
+    lowered = text.lower()
+    problems = []
+    if not any(a in lowered for a in ("thief", "he ", "she ", "they ")):
+        problems.append("no character named")
+    if "until" not in lowered and "then" not in lowered:
+        problems.append("no turn word: nothing changes")
+    if not text.endswith("."):
+        problems.append("no closing ending")
+    if any(h in lowered for h in ("maybe", "perhaps", "somehow")):
+        problems.append("hedged telling")
+    return problems
+
+
 def gate_ok(text):
     """Mirror of the kit gate: UTF-8 text, 1-240 chars, not only whitespace,
     a single line."""
@@ -47,6 +68,8 @@ def main(argv=None):
         source = Path(__file__).read_text(encoding="utf-8")
         compile(source, __file__, "exec")
         assert gate_ok(LINE), "gate failed: LINE is %d chars" % len(LINE)
+        problems = story_ok(LINE)
+        assert not problems, "story check failed: %s" % "; ".join(problems)
         raw = LINE.encode("utf-8")
         print("chars: %d" % len(LINE))
         print("bytes: %d" % len(raw))
